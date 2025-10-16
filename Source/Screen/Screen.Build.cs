@@ -8,6 +8,21 @@ public class Screen : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
+		PublicDependencyModuleNames.AddRange(new string[]
+		{
+			"Core",
+			"CoreUObject",
+			"Engine",
+			"InputCore",
+			"EnhancedInput",
+			"UMG",        // <-- needed for UUserWidget, UImage, etc.
+			"Slate",      // <-- needed for FSlateBrush, widgets
+			"SlateCore"   // <-- needed for FSlateBrush internals
+		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			// add anything else you’re using here
+		});
 	}
 }

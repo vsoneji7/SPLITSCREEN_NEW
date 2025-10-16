@@ -15,16 +15,16 @@ public:
 	// Sets default values for this actor's properties
 	AMultiCamCoordinator();
 
-	UPROPERTY(ReplicatedUsing=OnRep_TargetA, VisibleAnywhere, BlueprintReadOnly, Category = "RTSplit")
+	UPROPERTY(ReplicatedUsing=OnRep_TargetA, EditAnywhere, Category = "RTSplit")
 	APlayerController* TargetPC_A = nullptr;
 
-	UPROPERTY(ReplicatedUsing=OnRep_TargetB, VisibleAnywhere, BlueprintReadOnly, Category="RTSplit")
+	UPROPERTY(ReplicatedUsing=OnRep_TargetB, EditAnywhere, Category="RTSplit")
 	APlayerController* TargetPC_B = nullptr;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="RTSplit")
+	UPROPERTY(EditAnywhere, Category="RTSplit")
 	class UTextureRenderTarget2D* RT_A = nullptr;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="RTSplit")
+	UPROPERTY(EditAnywhere, Category="RTSplit")
 	class UTextureRenderTarget2D* RT_B = nullptr;
 
 	// Accessors for GameMode to bind in UI
@@ -32,12 +32,13 @@ public:
 	UTextureRenderTarget2D* GetRTB() const { return RT_B; }
 
 	// ASceneCapture2D actors we spawn locally
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category="RTSplit")
 	class ASceneCapture2D* CaptureA = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category="RTSplit")
 	class ASceneCapture2D* CaptureB = nullptr;
 
+	void SetTargetPCAandB();
 	// AActor
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;

@@ -10,7 +10,6 @@
  * 
  */
 UCLASS()
-
 class ASplit_GameMode : public AGameModeBase
 {
 	GENERATED_BODY()
@@ -20,6 +19,8 @@ public:
 	virtual void BeginPlay() override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 
+	void SetCoordinator(class AMultiCamCoordinator* InCoord) { Coordinator = InCoord; }
+
 protected:
 
 	UPROPERTY(EditDefaultsOnly, Category="RTSplit|UI")
@@ -27,13 +28,13 @@ protected:
 
 private:
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category="RTSplit|UI")
 	TArray<APlayerController*> PCs;
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category="RTSplit|UI")
 	class AMultiCamCoordinator* Coordinator = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category="RTSplit|UI")
 	class UUserWidget* SplitWidget = nullptr;
 
 	void DisableWorldRendering() const;
