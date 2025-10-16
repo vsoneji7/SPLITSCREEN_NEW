@@ -13,9 +13,9 @@ AMultiCamCoordinator::AMultiCamCoordinator()
 	bAlwaysRelevant = true;
 }
 
-void AMultiCamCoordinator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AMultiCamCoordinator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AMultiCamCoordinator, TargetPC_A);
 	DOREPLIFETIME(AMultiCamCoordinator, TargetPC_B);
 }
