@@ -1,0 +1,123 @@
+#include "MultiCamCoordinator.h"
+#include "Net/UnrealNetwork.h"
+#include "Engine/World.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/SceneCapture2D.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Camera/PlayerCameraManager.h"
+
+AMultiCamCoordinator::AMultiCamCoordinator()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	bAlwaysRelevant = true;
+}
+
+void AMultiCamCoordinator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+{
+	Super::GetLifetimeReplicatedProps(Out);
+	DOREPLIFETIME(AMultiCamCoordinator, TargetPC_A);
+	DOREPLIFETIME(AMultiCamCoordinator, TargetPC_B);
+}
+
+void AMultiCamCoordinator::BeginPlay()
+{
+	Super::BeginPlay();
+	CreateRenderTargets();
+	EnsureCapturesSpawned();
+}
+
+void AMultiCamCoordinator::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	EnsureCapturesSpawned(); // in case BeginPlay order varies
+	UpdateFromPC(TargetPC_A, CaptureA);
+	UpdateFromPC(TargetPC_B, CaptureB);
+}
+
+void AMultiCamCoordinator::CreateRenderTargets()
+{
+	if (!RT_A)
+	{
+		RT_A = NewObject<UTextureRenderTarget2D>(this, TEXT("RT_PlayerA"));
+		RT_A->InitCustomFormat(960, 1080, PF_B8G8R8A8, /*bForceLinearGamma=*/false);
+		RT_A->ClearColor = FLinearColor::Black;
+		RT_A->TargetGamma = 2.2f;
+		RT_A->UpdateResourceImmediate(true);
+	}
+	if (!RT_B)
+	{
+		RT_B = NewObject<UTextureRenderTarget2D>(this, TEXT("RT_PlayerB"));
+		RT_B->InitCustomFormat(960, 1080, PF_B8G8R8A8, false);
+		RT_B->ClearColor = FLinearColor::Black;
+		RT_B->TargetGamma = 2.2f;
+		RT_B->UpdateResourceImmediate(true);
+	}
+}
+
+void AMultiCamCoordinator::EnsureCapturesSpawned()
+{
+	UWorld* World = GetWorld();
+	if (!World) return;
+
+	if (!CaptureA && RT_A)
+	{
+		CaptureA = World->SpawnActor<ASceneCapture2D>();
+		if (CaptureA)
+		{
+			USceneCaptureComponent2D* Comp = CaptureA->GetCaptureComponent2D();
+			Comp->TextureTarget = RT_A;
+			Comp->bCaptureEveryFrame = true;
+			Comp->bCaptureOnMovement = true;
+			Comp->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+			// Optional: quality/perf flags here (TAA, ShowFlags, etc.)
+		}
+	}
+	if (!CaptureB && RT_B)
+	{
+		CaptureB = World->SpawnActor<ASceneCapture2D>();
+		if (CaptureB)
+		{
+			USceneCaptureComponent2D* Comp = CaptureB->GetCaptureComponent2D();
+			Comp->TextureTarget = RT_B;
+			Comp->bCaptureEveryFrame = true;
+			Comp->bCaptureOnMovement = true;
+			Comp->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+		}
+	}
+}
+
+void AMultiCamCoordinator::UpdateFromPC(APlayerController* PC, ASceneCapture2D* Cap)
+{
+	if (!PC || !Cap) return;
+
+	APlayerCameraManager* PCM = PC->PlayerCameraManager;
+	if (!PCM) return;
+
+	Cap->SetActorLocation(PCM->GetCameraLocation());
+	Cap->SetActorRotation(PCM->GetCameraRotation());
+	if (USceneCaptureComponent2D* Comp = Cap->GetCaptureComponent2D())
+	{
+		Comp->FOVAngle = PCM->GetFOVAngle();
+	}
+}
+
+void AMultiCamCoordinator::OnRep_TargetA()
+{
+	EnsureCapturesSpawned();
+}
+
+void AMultiCamCoordinator::OnRep_TargetB()
+{
+	EnsureCapturesSpawned();
+}
+
+void AMultiCamCoordinator::SetTargets(APlayerController* InA, APlayerController* InB)
+{
+	if (HasAuthority())
+	{
+		TargetPC_A = InA;
+		TargetPC_B = InB;
+		// On clients, OnRep_* will spawn captures if needed
+	}
+}
